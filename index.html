@@ -539,6 +539,52 @@ html.dark .safety-days {
     background: rgba(255, 255, 255, 0.3);
     color: #ffffff;
 }
+
+/* 🎉 무사고 마일스톤 축하 모달 애니메이션 */
+.safety-confetti-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+.safety-confetti-piece {
+    position: absolute;
+    top: -12px;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    opacity: 0.92;
+    animation-name: safetyConfettiFall;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    animation-fill-mode: forwards;
+}
+.safety-milestone-badge {
+    animation: safetyMilestonePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes safetyConfettiFall {
+    0% {
+        transform: translateY(0) rotate(0deg) scale(1);
+        opacity: 1;
+    }
+    80% {
+        opacity: 0.95;
+    }
+    100% {
+        transform: translateY(220px) rotate(540deg) scale(0.85);
+        opacity: 0;
+    }
+}
+@keyframes safetyMilestonePop {
+    0% {
+        transform: scale(0.65);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
     </style>
 </head>
 <body class="flex min-h-screen">
@@ -1216,6 +1262,56 @@ html.dark .safety-days {
                 <button onclick="closeSafetyDateModal()" class="px-4 py-2 text-xs font-bold text-text-muted hover:text-text-main">취소</button>
                 <button onclick="saveSafetyStartDate()" class="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition-all">저장</button>
             </div>
+        </div>
+    </div>
+</div>
+<!-- 🎉 무사고 달성 기념 축하 모달 (100일, 150일, 200일... 최초 1회 노출) -->
+<div id="safety-milestone-modal" class="fixed inset-0 bg-black/65 hidden z-[110] flex items-center justify-center p-4 backdrop-blur-sm" onclick="if (event.target === this) closeSafetyMilestoneModal()">
+    <div id="safety-milestone-card" class="relative bg-surface w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-emerald-300/60 dark:border-emerald-700/60 transform scale-95 opacity-0 transition-all duration-200">
+        <!-- 상단 축하 헤더 및 컨페티 레이어 -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 px-6 pt-7 pb-6 text-center text-white">
+            <div id="safety-milestone-confetti" class="safety-confetti-layer" aria-hidden="true"></div>
+            <button type="button" onclick="closeSafetyMilestoneModal()" class="absolute top-3 right-3 text-white/80 hover:text-white p-1 rounded-full hover:bg-white/15 transition-colors z-10" aria-label="닫기">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+            <div class="relative z-10 flex flex-col items-center">
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[11px] font-black tracking-wide mb-3">
+                    <span>🏆</span>
+                    <span>무사고 대기록 달성</span>
+                </span>
+                <div class="safety-milestone-badge w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex items-center justify-center shadow-lg mb-3">
+                    <span class="material-symbols-outlined text-[38px] text-amber-200">workspace_premium</span>
+                </div>
+                <div id="safety-milestone-days" class="text-4xl font-black tracking-tight drop-shadow-xs">100일</div>
+                <h3 id="safety-milestone-title" class="text-lg font-extrabold mt-1">무사고 100일 달성 축하합니다!</h3>
+            </div>
+        </div>
+        <!-- 본문 메시지 및 기록 요약 -->
+        <div class="p-6 text-center space-y-4">
+            <p id="safety-milestone-message" class="text-sm text-text-main font-semibold leading-relaxed whitespace-pre-line">
+                평가4부 전 팀원의 철저한 안전 수칙 준수와 배려 덕분에
+                뜻깊은 무사고 100일 기록을 달성했습니다!
+                앞으로도 안전하고 건강한 현장을 함께 만들어갑시다.
+            </p>
+            <div class="grid grid-cols-3 gap-2 p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl text-center">
+                <div>
+                    <div class="text-[10px] font-bold text-text-muted">무사고 시작일</div>
+                    <div id="safety-milestone-start-date" class="text-xs font-black text-text-main mt-0.5 tabular-nums">-</div>
+                </div>
+                <div class="border-x border-emerald-200/70 dark:border-emerald-800/60">
+                    <div class="text-[10px] font-bold text-text-muted">달성일</div>
+                    <div id="safety-milestone-achieved-date" class="text-xs font-black text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">-</div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold text-text-muted">다음 목표</div>
+                    <div id="safety-milestone-next-goal" class="text-xs font-black text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">150일</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeSafetyMilestoneModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-black shadow-md transition-all flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">celebration</span>
+                <span>축하 확인</span>
+            </button>
+            <p class="text-[11px] text-text-muted">※ 무사고 100일 이후 50일 단위 기념일 최초 접속 시 1회만 표시됩니다.</p>
         </div>
     </div>
 </div>
@@ -2218,7 +2314,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
     function isUserEditingOrModalOpen() {
         const modalIds = [
             'event-modal', 'assign-modal', 'team-modal', 'equip-modal',
-            'search-modal', 'safety-modal', 'holiday-modal', 'trash-modal',
+            'search-modal', 'safety-modal', 'safety-milestone-modal', 'holiday-modal', 'trash-modal',
             'alarm-modal', 'mobile-day-modal', 'dashboard-modal', 'htk-calendar-modal',
             'download-modal'
         ];
@@ -2606,10 +2702,13 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
     }
 
     // ===== 🧑‍🤝‍🧑 인원 배정 기능: 해당 날짜의 라인별 작업 리스트 + 작업별 인원 선택 및 캘린더 작업자 자동 저장 =====
+    const ASSIGN_EXTRA_SELECTABLE_MEMBERS = ['대아'];
+
     let currentAssignState = {
         dateStr: '',
         tasks: [],
         availableMembers: [],
+        selectableMembers: [],
         allVacationers: []
     };
 
@@ -2626,10 +2725,19 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
         });
     }
 
+    function getSelectableAssignMembers(availableMembers) {
+        const list = Array.isArray(availableMembers) ? availableMembers.slice() : [];
+        ASSIGN_EXTRA_SELECTABLE_MEMBERS.forEach(name => {
+            if (!list.includes(name)) list.push(name);
+        });
+        return list;
+    }
+
     function openAssignModal(dateStr) {
         const d = toDateObj(dateStr);
         currentAssignState.dateStr = dateStr;
         currentAssignState.availableMembers = getAvailableTeamMembersForDate(dateStr);
+        currentAssignState.selectableMembers = getSelectableAssignMembers(currentAssignState.availableMembers);
         
         const vacationersSet = getVacationersForRange(dateStr, dateStr);
         currentAssignState.allVacationers = Array.from(vacationersSet);
@@ -2683,13 +2791,20 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
             return;
         }
 
+        const selectableMembers = (currentAssignState.selectableMembers && currentAssignState.selectableMembers.length)
+            ? currentAssignState.selectableMembers
+            : getSelectableAssignMembers(avail);
+
         tasksContainer.innerHTML = currentAssignState.tasks.map(task => {
             const assignedArray = Array.from(task.assignedWorkers);
-            const chipsHtml = avail.map(member => {
+            const chipsHtml = selectableMembers.map(member => {
                 const isAssigned = task.assignedWorkers.has(member);
+                const isExtra = ASSIGN_EXTRA_SELECTABLE_MEMBERS.includes(member);
                 const chipClass = isAssigned
                     ? 'bg-primary text-white border-primary shadow-xs font-bold'
-                    : 'bg-background text-text-main border-border hover:border-primary hover:text-primary';
+                    : (isExtra
+                        ? 'bg-amber-50/70 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:border-primary hover:text-primary font-semibold'
+                        : 'bg-background text-text-main border-border hover:border-primary hover:text-primary');
                 const icon = isAssigned ? 'check' : 'add';
                 return `
                     <button type="button" onclick="toggleAssignTaskWorker('${escHtml(task.evId)}', '${escHtml(member)}')"
@@ -3671,6 +3786,10 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
 
     // ===== 🛡️ 무사고 일수 계산 및 관리 =====
     const DEFAULT_SAFETY_START_DATE = '2026-08-20';
+    const SAFETY_MILESTONE_START = 100;
+    const SAFETY_MILESTONE_STEP = 50;
+    const SAFETY_MILESTONE_SEEN_KEY = 'safety_milestone_seen_v1';
+    let safetyMilestoneShownKeyThisSession = '';
 
     function getSafetyStartDateStr() {
         const raw = (typeof safetyStartDate !== 'undefined' && safetyStartDate) || localStorage.getItem('safety_start_date') || DEFAULT_SAFETY_START_DATE;
@@ -3693,12 +3812,136 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
         return diffDays >= 1 ? diffDays : 1;
     }
 
+    function isSafetyMilestoneDay(days) {
+        return Number.isInteger(days) && days >= SAFETY_MILESTONE_START && days % SAFETY_MILESTONE_STEP === 0;
+    }
+
+    function getSeenSafetyMilestones() {
+        try {
+            const raw = localStorage.getItem(SAFETY_MILESTONE_SEEN_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function hasSeenSafetyMilestone(milestoneKey) {
+        if (safetyMilestoneShownKeyThisSession === milestoneKey) return true;
+        const seen = getSeenSafetyMilestones();
+        return Boolean(seen[milestoneKey]);
+    }
+
+    function markSafetyMilestoneSeen(milestoneKey) {
+        safetyMilestoneShownKeyThisSession = milestoneKey;
+        try {
+            const seen = getSeenSafetyMilestones();
+            seen[milestoneKey] = new Date().toISOString();
+            localStorage.setItem(SAFETY_MILESTONE_SEEN_KEY, JSON.stringify(seen));
+        } catch (e) {}
+    }
+
+    function renderSafetyMilestoneConfetti() {
+        const layer = document.getElementById('safety-milestone-confetti');
+        if (!layer) return;
+        const colors = ['#fde047', '#fb923c', '#f472b6', '#38bdf8', '#a7f3d0', '#ffffff'];
+        const pieces = [];
+        for (let i = 0; i < 22; i++) {
+            const left = Math.round((i / 22) * 96 + (i % 3) * 1.5);
+            const delay = ((i % 7) * 0.12).toFixed(2);
+            const duration = (1.7 + (i % 5) * 0.25).toFixed(2);
+            const color = colors[i % colors.length];
+            pieces.push(`<span class="safety-confetti-piece" style="left:${left}%;background:${color};animation-delay:${delay}s;animation-duration:${duration}s;"></span>`);
+        }
+        layer.innerHTML = pieces.join('');
+    }
+
+    function openSafetyMilestoneModal(days, startDateStr) {
+        const modal = document.getElementById('safety-milestone-modal');
+        const card = document.getElementById('safety-milestone-card');
+        if (!modal) return;
+
+        const startDate = startDateStr || getSafetyStartDateStr();
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const nextGoal = days + SAFETY_MILESTONE_STEP;
+
+        const daysEl = document.getElementById('safety-milestone-days');
+        const titleEl = document.getElementById('safety-milestone-title');
+        const msgEl = document.getElementById('safety-milestone-message');
+        const startEl = document.getElementById('safety-milestone-start-date');
+        const achievedEl = document.getElementById('safety-milestone-achieved-date');
+        const nextGoalEl = document.getElementById('safety-milestone-next-goal');
+
+        if (daysEl) daysEl.innerText = `${days}일`;
+        if (titleEl) titleEl.innerText = `무사고 ${days}일 달성 축하합니다!`;
+        if (msgEl) {
+            msgEl.innerText = `평가4부 전 팀원의 철저한 안전 수칙 준수와 배려 덕분에\n뜻깊은 무사고 ${days}일 기록을 달성했습니다!\n앞으로도 안전하고 건강한 현장을 함께 만들어갑시다.`;
+        }
+        if (startEl) startEl.innerText = startDate;
+        if (achievedEl) achievedEl.innerText = todayStr;
+        if (nextGoalEl) nextGoalEl.innerText = `${nextGoal}일`;
+
+        renderSafetyMilestoneConfetti();
+        modal.classList.remove('hidden');
+        if (card) {
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+    }
+
+    function closeSafetyMilestoneModal() {
+        const modal = document.getElementById('safety-milestone-modal');
+        const card = document.getElementById('safety-milestone-card');
+        const confetti = document.getElementById('safety-milestone-confetti');
+        if (!modal) return;
+
+        if (card) {
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+        }
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            if (confetti) confetti.innerHTML = '';
+            if (typeof flushDeferredCalendarRender === 'function') flushDeferredCalendarRender();
+        }, 180);
+    }
+
+    function checkSafetyMilestoneCelebration(daysOverride, startDateOverride) {
+        if (typeof document !== 'undefined' && document.hidden) return false;
+
+        const hasAuthoritativeSafetyDate =
+            (typeof safetyConfigOnServer !== 'undefined' && safetyConfigOnServer) ||
+            Boolean(localStorage.getItem('safety_start_date'));
+        if (!hasAuthoritativeSafetyDate) return false;
+
+        const startDate = startDateOverride || getSafetyStartDateStr();
+        const days = typeof daysOverride === 'number' ? daysOverride : calculateSafetyDays(startDate);
+        if (!isSafetyMilestoneDay(days)) return false;
+
+        const usernameModal = document.getElementById('username-modal');
+        if (usernameModal && !usernameModal.classList.contains('hidden')) return false;
+
+        const milestoneKey = `${startDate}:${days}`;
+        if (hasSeenSafetyMilestone(milestoneKey)) return false;
+
+        const modal = document.getElementById('safety-milestone-modal');
+        if (!modal) return false;
+
+        markSafetyMilestoneSeen(milestoneKey);
+        openSafetyMilestoneModal(days, startDate);
+        return true;
+    }
+
     function updateSafetyCounterDisplay() {
         const days = calculateSafetyDays();
         const daysEl = document.getElementById('safety-days-count');
         if (daysEl) {
             daysEl.innerText = `${days}일`;
         }
+        checkSafetyMilestoneCelebration(days);
     }
 
     function openSafetyDateModal() {
@@ -3739,13 +3982,13 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
         const inputEl = document.getElementById('safety-start-date-input');
         if (!inputEl || !inputEl.value) return;
         const newDate = (typeof normalizeDateStr === 'function' ? normalizeDateStr(inputEl.value) : inputEl.value);
+        closeSafetyDateModal();
         if (typeof saveSafetyStartDateToServer === 'function') {
             saveSafetyStartDateToServer(newDate);
         } else {
             localStorage.setItem('safety_start_date', newDate);
             updateSafetyCounterDisplay();
         }
-        closeSafetyDateModal();
         if (typeof showToast === 'function') {
             showToast(`무사고 기준일이 ${newDate}로 설정되었습니다. (팀 전체 공유)`, 'success');
         }
@@ -5319,6 +5562,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
         document.getElementById('username-modal').classList.add('hidden');
         updateHeaderUsername();
         updateActionBadge();   // 사용자 변경 시 '내 할 일' 재계산
+        if (typeof checkSafetyMilestoneCelebration === 'function') checkSafetyMilestoneCelebration();
     }
 
     // 초기 방문 시 이름 팝업
@@ -5783,6 +6027,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIPcjWzRRT7sEVpEENU
         }
         if (e.key === 'Escape') {
             const modalOrder = [
+                { id: 'safety-milestone-modal', close: () => typeof closeSafetyMilestoneModal === 'function' && closeSafetyMilestoneModal() },
                 { id: 'new-action-modal', close: () => typeof closeNewActionModal === 'function' && closeNewActionModal(false) },
                 { id: 'search-modal', close: () => closeSearchModal() },
                 { id: 'trash-modal', close: () => typeof closeTrashModal === 'function' && closeTrashModal() },
